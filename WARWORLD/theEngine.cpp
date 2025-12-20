@@ -1,33 +1,26 @@
 #include <iostream>
+#include "vec3.h"
+#include "particle.h"
 
-struct State{
-  double position;
-  double velocity;
-  double mass;
+void applyGravity(Particle& p) {
+    const vec3 gravity(0.0, -9.81, 0.0);
+    addForce(p, gravity * p.mass);
+}
 
-  double gravityForce() const{
-    return -9.84 * mass;
-  }
+int main() {
+    Particle p(1.0);  //1 kg particle
+    p.position = vec3(0, 10, 0);
 
-  void update(double dt){
-    double force = gravityForce();
-    double acceleration = force/mass;
+    const double dt = 0.016;  //FPS
 
-    velocity += acceleration * dt;
-    mass += velocity * dt; 
-  }
-};
+    for (int i = 0; i < 120; ++i) {
+        applyGravity(p);
+        integrate(p, dt);
 
-int main(){
+        std::cout << "t=" << i*dt
+                  << " pos=" << p.position
+                  << " vel=" << p.velocity << '\n';
+    }
 
-  State particle = {100.0, 0.0, 1.0};
-  double dt = 0.01;
-  double time = 0.0;
-
-  while(particle.position>0){
-    particle.update(dt);
-
-    std::cout << "t= " << time <<"\n"<< "pos= " << particle.position << "\n" << "vel= " << particle.velocity << std::endl;
-    time += dt;
-  }
+    return 0;
 }
